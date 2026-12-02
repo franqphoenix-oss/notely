@@ -90,10 +90,12 @@ export async function updateNote(
     return null;
   }
 
+  const now = Date.now();
+
   const updatedNote: Note = {
     ...existingNote,
     ...updates,
-    updatedAt: new Date().toISOString(),
+    updatedAt: new Date(now).toISOString(),
   };
 
   await db.runAsync(
@@ -103,7 +105,7 @@ export async function updateNote(
     updatedNote.title,
     updatedNote.body,
     updatedNote.isPinned ? 1 : 0,
-    Date.now(),
+    now,
     id,
   );
 

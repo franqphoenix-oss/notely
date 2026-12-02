@@ -15,6 +15,8 @@ import HomeHeader from "@/components/HomeHeader";
 import NoteCard from "@/components/NoteCard";
 import SearchBar from "@/components/SearchBar";
 
+import { router } from "expo-router";
+
 import { useNotesStore } from "@/store/useNotesStore";
 import type { NavigationTab } from "@/types/navigation.types";
 import type { Note } from "@/types/note.types";
@@ -32,6 +34,7 @@ export default function HomeScreen() {
   const loadNotes = useNotesStore((state) => state.loadNotes);
   const togglePin = useNotesStore((state) => state.togglePin);
   const deleteNote = useNotesStore((state) => state.deleteNote);
+  const addNote = useNotesStore((state) => state.addNote);
 
   const handleExportNote = async (note: Note) => {
     try {
@@ -85,6 +88,19 @@ export default function HomeScreen() {
     }
   };
 
+  const handleCreateNote = async () => {
+    try {
+      const note = await addNote();
+
+      router.push({
+        pathname: "/note/[id]",
+        params: { id: note.id },
+      });
+    } catch {
+      Alert.alert("Couldn't create note", "Please try again.");
+    }
+  };
+
   const handleDeleteNote = (note: Note) => {
     Alert.alert(
       "Delete note?",
@@ -105,10 +121,10 @@ export default function HomeScreen() {
   };
 
   const handleNotePress = (note: Note) => {
-    Alert.alert(
-      note.title || "Untitled",
-      "The note editor is the next screen to be implemented.",
-    );
+    router.push({
+      pathname: "/note/[id]",
+      params: { id: note.id },
+    });
   };
 
   const handleExportBackup = async () => {
@@ -220,12 +236,7 @@ export default function HomeScreen() {
 
       <Pressable
         style={styles.fab}
-        onPress={() =>
-          Alert.alert(
-            "New Note",
-            "The note editor will be connected when we implement that screen.",
-          )
-        }
+        onPress={() => void handleCreateNote()}
         accessibilityLabel="Create new note"
       >
         <Ionicons name="add" size={31} color="#FFFFFF" />
