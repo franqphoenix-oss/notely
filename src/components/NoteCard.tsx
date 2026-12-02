@@ -1,11 +1,14 @@
-import styles from "@/styles/noteCard.styles";
-import { Note } from "@/types/note.types";
 import { Ionicons } from "@expo/vector-icons";
 import { Alert, Pressable, Text, View } from "react-native";
+
+import styles from "@/styles/noteCard.styles";
+import type { Note } from "@/types/note.types";
 
 interface NoteCardProps {
   note: Note;
   onTogglePin: (id: string) => void;
+  onDelete: (note: Note) => void;
+  onExport: (note: Note) => void;
   onPress: (note: Note) => void;
 }
 
@@ -25,13 +28,24 @@ function formatDate(dateString: string): string {
 export default function NoteCard({
   note,
   onTogglePin,
+  onDelete,
+  onExport,
   onPress,
 }: NoteCardProps) {
   const handleMenuPress = () => {
-    Alert.alert(note.title, "Choose an action", [
+    Alert.alert(note.title || "Untitled", "Choose an action", [
       {
         text: note.isPinned ? "Unpin note" : "Pin note",
         onPress: () => onTogglePin(note.id),
+      },
+      {
+        text: "Delete note",
+        style: "destructive",
+        onPress: () => onDelete(note),
+      },
+      {
+        text: "Export as Markdown",
+        onPress: () => onExport(note),
       },
       {
         text: "Cancel",
@@ -66,7 +80,6 @@ export default function NoteCard({
 
       <View style={styles.dateRow}>
         <Ionicons name="calendar-outline" size={14} color="#98A2B3" />
-
         <Text style={styles.date}>{formatDate(note.updatedAt)}</Text>
       </View>
     </Pressable>

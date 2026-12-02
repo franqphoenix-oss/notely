@@ -1,6 +1,13 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useMemo, useState } from "react";
-import { Alert, Pressable, ScrollView, Text, View } from "react-native";
+import { useEffect, useMemo, useState } from "react";
+import {
+  ActivityIndicator,
+  Alert,
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import BottomNavigation from "@/components/BottomNavigation";
@@ -8,16 +15,46 @@ import HomeHeader from "@/components/HomeHeader";
 import NoteCard from "@/components/NoteCard";
 import SearchBar from "@/components/SearchBar";
 
-import { sampleNotes } from "@/data/sampleNotes";
-import { NavigationTab } from "@/types/navigation.types";
-import { Note } from "@/types/note.types";
+import { useNotesStore } from "@/store/useNotesStore";
+import type { NavigationTab } from "@/types/navigation.types";
+import type { Note } from "@/types/note.types";
 
 import styles from "@/styles/home.styles";
+import { exportNoteAsMarkdown, exportNotesBackup } from "@/utils/exportNote";
 
 export default function HomeScreen() {
-  const [notes, setNotes] = useState<Note[]>(sampleNotes);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState<NavigationTab>("home");
+
+  const notes = useNotesStore((state) => state.notes);
+  const isLoading = useNotesStore((state) => state.isLoading);
+  const error = useNotesStore((state) => state.error);
+  const loadNotes = useNotesStore((state) => state.loadNotes);
+  const togglePin = useNotesStore((state) => state.togglePin);
+  const deleteNote = useNotesStore((state) => state.deleteNote);
+
+  const handleExportNote = async (note: Note) => {
+    try {
+      await exportNoteAsMarkdown(note);
+    } catch (exportError) {
+      Alert.alert(
+        "Export failed",
+        exportError instanceof Error
+          ? exportError.message
+          : "Unable to export this note.",
+      );
+    }
+  };
+
+  useEffect(() => {
+    void loadNotes();
+  }, [loadNotes]);
+
+  useEffect(() => {
+    if (error) {
+      Alert.alert("Notely", error);
+    }
+  }, [error]);
 
   const filteredNotes = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -38,33 +75,60 @@ export default function HomeScreen() {
   }, [notes, searchQuery]);
 
   const pinnedNotes = filteredNotes.filter((note) => note.isPinned);
-
   const recentNotes = filteredNotes.filter((note) => !note.isPinned);
 
-  const togglePin = (id: string) => {
-    setNotes((currentNotes) =>
-      currentNotes.map((note) =>
-        note.id === id ? { ...note, isPinned: !note.isPinned } : note,
-      ),
+  const handleTogglePin = async (id: string) => {
+    try {
+      await togglePin(id);
+    } catch {
+      // The store records the error for the screen to display.
+    }
+  };
+
+  const handleDeleteNote = (note: Note) => {
+    Alert.alert(
+      "Delete note?",
+      `Are you sure you want to delete "${note.title || "Untitled"}"?`,
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Delete",
+          style: "destructive",
+          onPress: () => {
+            void deleteNote(note.id).catch(() => {
+              // The store records the error for the screen to display.
+            });
+          },
+        },
+      ],
     );
   };
 
   const handleNotePress = (note: Note) => {
     Alert.alert(
-      note.title,
-      "The note editor will be connected in the next implementation stage.",
-      [{ text: "OK" }],
+      note.title || "Untitled",
+      "The note editor is the next screen to be implemented.",
     );
+  };
+
+  const handleExportBackup = async () => {
+    try {
+      await exportNotesBackup(notes);
+    } catch (exportError) {
+      Alert.alert(
+        "Export failed",
+        exportError instanceof Error
+          ? exportError.message
+          : "Unable to export your notes.",
+      );
+    }
   };
 
   const handleNavigation = (tab: NavigationTab) => {
     setActiveTab(tab);
 
     if (tab === "backup") {
-      Alert.alert(
-        "Backup",
-        "Backup management will be connected when we implement the backup screen.",
-      );
+      void handleExportBackup();
     }
 
     if (tab === "settings") {
@@ -72,59 +136,40 @@ export default function HomeScreen() {
     }
   };
 
-  const handleExportBackup = () => {
-    Alert.alert(
-      "Export Backup",
-      "JSON backup export will be connected when we integrate the existing export utility.",
-    );
-  };
-
   const renderSection = (
     title: string,
     icon: keyof typeof Ionicons.glyphMap,
     sectionNotes: Note[],
     sectionType: "pinned" | "recent",
-  ) => {
-    return (
-      <View style={styles.section}>
-        <View style={styles.sectionHeader}>
-          <View style={styles.sectionTitleContainer}>
-            <Ionicons name={icon} size={19} color="#2563EB" />
-
-            <Text style={styles.sectionTitle}>{title}</Text>
-          </View>
-
-          <Pressable
-            onPress={() =>
-              Alert.alert(
-                title,
-                `The full ${sectionType} notes view will be implemented later.`,
-              )
-            }
-          >
-            <Text style={styles.seeAll}>See all →</Text>
-          </Pressable>
+  ) => (
+    <View style={styles.section}>
+      <View style={styles.sectionHeader}>
+        <View style={styles.sectionTitleContainer}>
+          <Ionicons name={icon} size={19} color="#2563EB" />
+          <Text style={styles.sectionTitle}>{title}</Text>
         </View>
-
-        {sectionNotes.length > 0 ? (
-          sectionNotes.map((note) => (
-            <NoteCard
-              key={note.id}
-              note={note}
-              onTogglePin={togglePin}
-              onPress={handleNotePress}
-            />
-          ))
-        ) : (
-          <Text style={styles.emptyText}>
-            {searchQuery
-              ? "No matching notes found."
-              : `No ${sectionType} notes yet.`}
-          </Text>
-        )}
       </View>
-    );
-  };
+
+      {sectionNotes.length > 0 ? (
+        sectionNotes.map((note) => (
+          <NoteCard
+            key={note.id}
+            note={note}
+            onTogglePin={handleTogglePin}
+            onDelete={handleDeleteNote}
+            onExport={handleExportNote}
+            onPress={handleNotePress}
+          />
+        ))
+      ) : (
+        <Text style={styles.emptyText}>
+          {searchQuery
+            ? "No matching notes found."
+            : `No ${sectionType} notes yet.`}
+        </Text>
+      )}
+    </View>
+  );
 
   return (
     <SafeAreaView
@@ -133,7 +178,10 @@ export default function HomeScreen() {
     >
       <HomeHeader
         onPremiumPress={() =>
-          Alert.alert("Notely Premium", "Premium features will be added later.")
+          Alert.alert(
+            "Notely Premium",
+            "Premium features are not available yet.",
+          )
         }
         onMenuPress={() =>
           Alert.alert("More options", "Additional options will be added later.")
@@ -148,13 +196,26 @@ export default function HomeScreen() {
       >
         <Pressable style={styles.backupButton} onPress={handleExportBackup}>
           <Ionicons name="cloud-upload-outline" size={21} color="#FFFFFF" />
-
           <Text style={styles.backupButtonText}>Export Backup</Text>
         </Pressable>
 
-        {renderSection("Pinned Notes", "pin", pinnedNotes, "pinned")}
-
-        {renderSection("Recent Notes", "time-outline", recentNotes, "recent")}
+        {isLoading ? (
+          <ActivityIndicator
+            size="large"
+            color="#2563EB"
+            style={{ marginTop: 30 }}
+          />
+        ) : (
+          <>
+            {renderSection("Pinned Notes", "pin", pinnedNotes, "pinned")}
+            {renderSection(
+              "Recent Notes",
+              "time-outline",
+              recentNotes,
+              "recent",
+            )}
+          </>
+        )}
       </ScrollView>
 
       <Pressable
@@ -162,7 +223,7 @@ export default function HomeScreen() {
         onPress={() =>
           Alert.alert(
             "New Note",
-            "The note editor will be connected in the next implementation stage.",
+            "The note editor will be connected when we implement that screen.",
           )
         }
         accessibilityLabel="Create new note"
