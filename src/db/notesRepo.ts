@@ -124,3 +124,31 @@ export async function deleteNote(id: string): Promise<void> {
 
   await db.runAsync("DELETE FROM notes WHERE id = ?;", id);
 }
+
+export async function importNotes(notes: Note[]): Promise<void> {
+  const db = await getDatabase();
+
+  await db.withTransactionAsync(async () => {
+    for (const note of notes) {
+      const timestamp = new Date(note.updatedAt).getTime();
+
+      await db.runAsync(
+        `INSERT OR REPLACE INTO notes
+          (id, title, body, is_pinned, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?);`,
+        note.id,
+        note.title,
+        note.body,
+        note.isPinned ? 1 : 0,
+        timestamp,
+        timestamp,
+      );
+    }
+  });
+}
+
+export async function clearAllNotes(): Promise<void> {
+  const db = await getDatabase();
+
+  await db.runAsync("DELETE FROM notes;");
+}

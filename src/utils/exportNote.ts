@@ -78,3 +78,42 @@ export async function exportNotesBackup(notes: Note[]): Promise<void> {
 
   await shareTextFile(filename, content, "application/json", "public.json");
 }
+
+export async function createNotesBackupFile(notes: Note[]): Promise<string> {
+  if (notes.length === 0) {
+    throw new Error("There are no notes to back up yet.");
+  }
+
+  const backup = {
+    app: "Notely",
+    formatVersion: 1,
+    exportedAt: new Date().toISOString(),
+    notes,
+  };
+
+  const filename = `notely-backup-${Date.now()}.json`;
+  const file = new File(Paths.cache, filename);
+
+  file.create({
+    overwrite: true,
+    intermediates: true,
+  });
+
+  await file.write(JSON.stringify(backup, null, 2));
+
+  return file.uri;
+}
+
+export async function shareBackupFile(uri: string): Promise<void> {
+  const sharingAvailable = await Sharing.isAvailableAsync();
+
+  if (!sharingAvailable) {
+    throw new Error("File sharing is not available on this device.");
+  }
+
+  await Sharing.shareAsync(uri, {
+    mimeType: "application/json",
+    dialogTitle: "Share your Notely backup",
+    UTI: "public.json",
+  });
+}

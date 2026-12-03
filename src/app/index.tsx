@@ -26,7 +26,6 @@ import { exportNoteAsMarkdown, exportNotesBackup } from "@/utils/exportNote";
 
 export default function HomeScreen() {
   const [searchQuery, setSearchQuery] = useState("");
-  const [activeTab, setActiveTab] = useState<NavigationTab>("home");
 
   const notes = useNotesStore((state) => state.notes);
   const isLoading = useNotesStore((state) => state.isLoading);
@@ -141,14 +140,12 @@ export default function HomeScreen() {
   };
 
   const handleNavigation = (tab: NavigationTab) => {
-    setActiveTab(tab);
-
     if (tab === "backup") {
       void handleExportBackup();
     }
 
     if (tab === "settings") {
-      Alert.alert("Settings", "Settings will be implemented in a later stage.");
+      router.push("/settings");
     }
   };
 
@@ -242,7 +239,7 @@ export default function HomeScreen() {
         <Ionicons name="add" size={31} color="#FFFFFF" />
       </Pressable>
 
-      <BottomNavigation activeTab={activeTab} onTabPress={handleNavigation} />
+      <BottomNavigation activeTab="home" onTabPress={handleNavigation} />
     </SafeAreaView>
   );
 }

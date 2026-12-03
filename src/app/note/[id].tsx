@@ -2,15 +2,16 @@ import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-    ActivityIndicator,
-    Alert,
-    KeyboardAvoidingView,
-    Platform,
-    Pressable,
-    ScrollView,
-    Text,
-    TextInput,
-    View,
+  ActivityIndicator,
+  Alert,
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -155,6 +156,18 @@ export default function NoteEditorScreen() {
     }
   };
 
+  const handleSave = async () => {
+    try {
+      await saveDraft();
+      Keyboard.dismiss();
+    } catch {
+      Alert.alert(
+        "Couldn't save",
+        "Your latest changes could not be saved. Please try again.",
+      );
+    }
+  };
+
   const handleDelete = () => {
     if (!note) return;
 
@@ -273,7 +286,7 @@ export default function NoteEditorScreen() {
 
         <Pressable
           style={styles.toolbarButton}
-          onPress={() => void saveDraft()}
+          onPress={() => void handleSave()}
           accessibilityLabel="Save note"
         >
           <Ionicons name="checkmark" size={25} color="#2563EB" />

@@ -1,11 +1,13 @@
 import { create } from "zustand";
 
 import {
-    createNote as createDatabaseNote,
-    deleteNote as deleteDatabaseNote,
-    getAllNotes,
-    setNotePinned,
-    updateNote as updateDatabaseNote,
+  clearAllNotes as clearDatabaseNotes,
+  createNote as createDatabaseNote,
+  deleteNote as deleteDatabaseNote,
+  getAllNotes,
+  importNotes as importDatabaseNotes,
+  setNotePinned,
+  updateNote as updateDatabaseNote,
 } from "@/db/notesRepo";
 
 import type { NewNote, NoteUpdates } from "@/db/notesRepo";
@@ -22,6 +24,8 @@ interface NotesState {
   togglePin: (id: string) => Promise<void>;
   deleteNote: (id: string) => Promise<void>;
   clearError: () => void;
+  importNotes: (notes: Note[]) => Promise<void>;
+  clearAllNotes: () => Promise<void>;
 }
 
 function getErrorMessage(error: unknown): string {
@@ -108,6 +112,36 @@ export const useNotesStore = create<NotesState>((set, get) => ({
         notes: state.notes.filter((note) => note.id !== id),
         error: null,
       }));
+    } catch (error) {
+      set({ error: getErrorMessage(error) });
+      throw error;
+    }
+  },
+
+  importNotes: async (notes) => {
+    try {
+      await importDatabaseNotes(notes);
+
+      const updatedNotes = await getAllNotes();
+
+      set({
+        notes: updatedNotes,
+        error: null,
+      });
+    } catch (error) {
+      set({ error: getErrorMessage(error) });
+      throw error;
+    }
+  },
+
+  clearAllNotes: async () => {
+    try {
+      await clearDatabaseNotes();
+
+      set({
+        notes: [],
+        error: null,
+      });
     } catch (error) {
       set({ error: getErrorMessage(error) });
       throw error;
