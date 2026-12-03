@@ -18,6 +18,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useNotesStore } from "@/store/useNotesStore";
 import type { Note } from "@/types/note.types";
 import { exportNoteAsMarkdown } from "@/utils/exportNote";
+import { useThemeStore } from "@/store/useThemeStore";
 
 import styles from "@/styles/editor.styles";
 
@@ -32,6 +33,7 @@ function sameDraft(a: Draft, b: Draft): boolean {
 
 export default function NoteEditorScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const theme = useThemeStore((state) => state.theme);
 
   const note = useNotesStore((state) =>
     state.notes.find((item) => item.id === id),
@@ -239,19 +241,19 @@ export default function NoteEditorScreen() {
 
   if (!note && isLoading) {
     return (
-      <SafeAreaView style={styles.centered}>
+      <SafeAreaView style={[styles.centered, { backgroundColor: theme.background }]}>
         <ActivityIndicator size="large" color="#2563EB" />
-        <Text style={styles.loadingText}>Loading note...</Text>
+        <Text style={[styles.loadingText, { color: theme.secondaryText }]}>Loading note...</Text>
       </SafeAreaView>
     );
   }
 
   if (!note) {
     return (
-      <SafeAreaView style={styles.centered}>
-        <Ionicons name="document-text-outline" size={42} color="#98A2B3" />
-        <Text style={styles.missingTitle}>Note not found</Text>
-        <Text style={styles.missingText}>
+      <SafeAreaView style={[styles.centered, { backgroundColor: theme.background }]}>
+        <Ionicons name="document-text-outline" size={42} color={theme.mutedText} />
+        <Text style={[styles.missingTitle, { color: theme.primaryText }]}>Note not found</Text>
+        <Text style={[styles.missingText, { color: theme.secondaryText }]}>
           This note may have been deleted or is unavailable.
         </Text>
 
@@ -263,14 +265,25 @@ export default function NoteEditorScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
-      <View style={styles.toolbar}>
+    <SafeAreaView
+      style={[styles.container, { backgroundColor: theme.background }]}
+      edges={["top", "left", "right"]}
+    >
+      <View
+        style={[
+          styles.toolbar,
+          {
+            backgroundColor: theme.background,
+            borderBottomColor: theme.border,
+          },
+        ]}
+      >
         <Pressable
           style={styles.toolbarButton}
           onPress={() => void handleBack()}
           accessibilityLabel="Go back"
         >
-          <Ionicons name="arrow-back" size={23} color="#111827" />
+          <Ionicons name="arrow-back" size={23} color={theme.primaryText} />
         </Pressable>
 
         <View style={styles.saveIndicator}>
@@ -281,7 +294,7 @@ export default function NoteEditorScreen() {
               saveStatus === "Save failed" && styles.failedDot,
             ]}
           />
-          <Text style={styles.saveText}>{saveStatus}</Text>
+          <Text style={[styles.saveText, { color: theme.secondaryText }]}>{saveStatus}</Text>
         </View>
 
         <Pressable
@@ -289,7 +302,7 @@ export default function NoteEditorScreen() {
           onPress={() => void handleSave()}
           accessibilityLabel="Save note"
         >
-          <Ionicons name="checkmark" size={25} color="#2563EB" />
+          <Ionicons name="checkmark" size={25} color={theme.primary} />
         </Pressable>
 
         <Pressable
@@ -297,7 +310,7 @@ export default function NoteEditorScreen() {
           onPress={handleMoreOptions}
           accessibilityLabel="More note options"
         >
-          <Ionicons name="ellipsis-vertical" size={22} color="#111827" />
+          <Ionicons name="ellipsis-vertical" size={22} color={theme.primaryText} />
         </Pressable>
       </View>
 
@@ -318,9 +331,9 @@ export default function NoteEditorScreen() {
           showsVerticalScrollIndicator={false}
         >
           <TextInput
-            style={styles.titleInput}
+            style={[styles.titleInput, { color: theme.primaryText }]}
             placeholder="Untitled note"
-            placeholderTextColor="#98A2B3"
+            placeholderTextColor={theme.mutedText}
             value={title}
             onChangeText={setTitle}
             multiline
@@ -331,16 +344,16 @@ export default function NoteEditorScreen() {
           />
 
           <View style={styles.metadataRow}>
-            <Ionicons name="time-outline" size={15} color="#98A2B3" />
-            <Text style={styles.metadataText}>
+            <Ionicons name="time-outline" size={15} color={theme.mutedText} />
+            <Text style={[styles.metadataText, { color: theme.mutedText }]}>
               {note.isPinned ? "Pinned note" : "Your personal notes"}
             </Text>
           </View>
 
           <TextInput
-            style={styles.bodyInput}
+            style={[styles.bodyInput, { color: theme.primaryText }]}
             placeholder="Start writing something..."
-            placeholderTextColor="#A0A7B4"
+            placeholderTextColor={theme.mutedText}
             value={body}
             onChangeText={setBody}
             multiline

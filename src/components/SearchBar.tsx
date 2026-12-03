@@ -1,6 +1,7 @@
 import styles from "@/styles/searchBar.styles";
 import { Ionicons } from "@expo/vector-icons";
 import { TextInput, View } from "react-native";
+import { useThemeStore } from "@/store/useThemeStore";
 
 interface SearchBarProps {
   value: string;
@@ -8,14 +9,21 @@ interface SearchBarProps {
 }
 
 export default function SearchBar({ value, onChangeText }: SearchBarProps) {
+  const theme = useThemeStore((state) => state.theme);
+
   return (
-    <View style={styles.container}>
-      <Ionicons name="search-outline" size={21} color="#667085" />
+    <View
+      style={[
+        styles.container,
+        { backgroundColor: theme.palePrimary },
+      ]}
+    >
+      <Ionicons name="search-outline" size={21} color={theme.secondaryText} />
 
       <TextInput
-        style={styles.input}
+        style={[styles.input, { color: theme.primaryText }]}
         placeholder="Search notes..."
-        placeholderTextColor="#98A2B3"
+        placeholderTextColor={theme.mutedText}
         value={value}
         onChangeText={onChangeText}
         returnKeyType="search"

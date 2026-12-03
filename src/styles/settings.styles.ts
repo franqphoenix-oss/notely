@@ -1,70 +1,72 @@
 import { StyleSheet } from "react-native";
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#FFFFFF",
-  },
-  scrollContent: {
-    flexGrow: 1,
-    paddingBottom: 24,
-  },
+export default StyleSheet.create({
+  container: { flex: 1 },
+  scrollContent: { flexGrow: 1, paddingHorizontal: 20, paddingBottom: 22 },
   header: {
+    minHeight: 82,
     flexDirection: "row",
     alignItems: "center",
-    gap: 9,
-    paddingHorizontal: 20,
-    paddingTop: 13,
-    paddingBottom: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: "#F0F1F3",
-  },
-  headerIcon: {
-    color: "#111827",
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: "800",
-    color: "#111827",
-    letterSpacing: -0.3,
-  },
-  settingsList: {
-    paddingHorizontal: 20,
-    paddingTop: 2,
-  },
-  row: {
-    minHeight: 58,
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: "#EDF0F3",
     gap: 12,
   },
-  rowIcon: {
-    width: 24,
+  headerIconTile: {
+    width: 46,
+    height: 46,
+    borderRadius: 14,
     alignItems: "center",
     justifyContent: "center",
   },
-  rowContent: {
-    flex: 1,
-    gap: 2,
+  headerTitle: { fontSize: 22, fontWeight: "800", letterSpacing: -0.4 },
+  headerSubtitle: { fontSize: 12, marginTop: 3 },
+  darkModeCard: {
+    height: 72,
+    borderRadius: 16,
+    borderWidth: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 12,
+    marginBottom: 18,
   },
-  rowTitle: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: "#111827",
+  sectionLabel: {
+    fontSize: 11,
+    fontWeight: "800",
+    letterSpacing: 0.8,
+    marginTop: 2,
+    marginBottom: 8,
   },
-  rowSubtitle: {
-    fontSize: 12,
-    color: "#667085",
+  card: {
+    borderRadius: 16,
+    borderWidth: 1,
+    overflow: "hidden",
+    marginBottom: 16,
   },
-  chevron: {
-    marginLeft: 4,
+  row: {
+    minHeight: 68,
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 12,
+    gap: 11,
   },
-  dangerTitle: {
-    color: "#DC2626",
+  dangerRow: {
+    minHeight: 68,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: "#FECACA",
   },
+  iconTile: {
+    width: 42,
+    height: 42,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  normalIconTile: {
+    backgroundColor: "#EFF6FF",
+  },
+  dangerIconTile: {
+    borderWidth: 1,
+  },
+  rowContent: { flex: 1, gap: 3 },
+  rowTitle: { fontSize: 14, fontWeight: "800" },
+  rowSubtitle: { fontSize: 12, color: "#667085" },
 });
-
-export default styles;

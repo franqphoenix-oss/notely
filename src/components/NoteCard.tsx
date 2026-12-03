@@ -3,6 +3,7 @@ import { Alert, Pressable, Text, View } from "react-native";
 
 import styles from "@/styles/noteCard.styles";
 import type { Note } from "@/types/note.types";
+import { useThemeStore } from "@/store/useThemeStore";
 
 interface NoteCardProps {
   note: Note;
@@ -32,6 +33,8 @@ export default function NoteCard({
   onExport,
   onPress,
 }: NoteCardProps) {
+  const theme = useThemeStore((state) => state.theme);
+
   const handleMenuPress = () => {
     Alert.alert(note.title || "Untitled", "Choose an action", [
       {
@@ -55,32 +58,42 @@ export default function NoteCard({
   };
 
   return (
-    <Pressable style={styles.card} onPress={() => onPress(note)}>
+    <Pressable
+      style={[
+        styles.card,
+        {
+          backgroundColor: theme.card,
+          borderColor: theme.border,
+          shadowColor: theme.background,
+        },
+      ]}
+      onPress={() => onPress(note)}
+    >
       <View style={styles.topRow}>
-        <Text style={styles.title} numberOfLines={1}>
+        <Text style={[styles.title, { color: theme.primaryText }]} numberOfLines={1}>
           {note.title || "Untitled"}
         </Text>
 
         <View style={styles.actions}>
-          {note.isPinned && <Ionicons name="pin" size={17} color="#2563EB" />}
+          {note.isPinned && <Ionicons name="pin" size={17} color={theme.primary} />}
 
           <Pressable
             onPress={handleMenuPress}
             hitSlop={10}
             accessibilityLabel="Note options"
           >
-            <Ionicons name="ellipsis-horizontal" size={21} color="#667085" />
+            <Ionicons name="ellipsis-horizontal" size={21} color={theme.secondaryText} />
           </Pressable>
         </View>
       </View>
 
-      <Text style={styles.preview} numberOfLines={2}>
+      <Text style={[styles.preview, { color: theme.secondaryText }]} numberOfLines={2}>
         {note.body || "No additional text"}
       </Text>
 
       <View style={styles.dateRow}>
-        <Ionicons name="calendar-outline" size={14} color="#98A2B3" />
-        <Text style={styles.date}>{formatDate(note.updatedAt)}</Text>
+        <Ionicons name="calendar-outline" size={14} color={theme.mutedText} />
+        <Text style={[styles.date, { color: theme.mutedText }]}>{formatDate(note.updatedAt)}</Text>
       </View>
     </Pressable>
   );

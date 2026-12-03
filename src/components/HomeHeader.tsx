@@ -1,6 +1,7 @@
 import styles from "@/styles/homeHeader.styles";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, Text, View } from "react-native";
+import { useThemeStore } from "@/store/useThemeStore";
 
 interface HomeHeaderProps {
   onPremiumPress: () => void;
@@ -11,9 +12,11 @@ export default function HomeHeader({
   onPremiumPress,
   onMenuPress,
 }: HomeHeaderProps) {
+  const theme = useThemeStore((state) => state.theme);
+
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Notely</Text>
+      <Text style={[styles.title, { color: theme.primaryText }]}>Notely</Text>
 
       <View style={styles.actions}>
         <Pressable
@@ -21,7 +24,7 @@ export default function HomeHeader({
           style={styles.iconButton}
           accessibilityLabel="Premium"
         >
-          <Ionicons name="diamond-outline" size={23} color="#2563EB" />
+          <Ionicons name="diamond-outline" size={23} color={theme.primary} />
         </Pressable>
 
         <Pressable
@@ -29,7 +32,7 @@ export default function HomeHeader({
           style={styles.iconButton}
           accessibilityLabel="More options"
         >
-          <Ionicons name="ellipsis-vertical" size={23} color="#111827" />
+          <Ionicons name="ellipsis-vertical" size={23} color={theme.primaryText} />
         </Pressable>
       </View>
     </View>

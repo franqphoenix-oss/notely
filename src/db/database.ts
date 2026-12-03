@@ -1,8 +1,6 @@
 import * as SQLite from "expo-sqlite";
 
 const DATABASE_NAME = "notely.db";
-const DATABASE_VERSION = 1;
-
 let databasePromise: Promise<SQLite.SQLiteDatabase> | null = null;
 
 async function initializeDatabase(): Promise<SQLite.SQLiteDatabase> {
@@ -32,6 +30,17 @@ async function initializeDatabase(): Promise<SQLite.SQLiteDatabase> {
     `);
 
     await db.execAsync("PRAGMA user_version = 1;");
+  }
+
+  if (currentVersion < 2) {
+    await db.execAsync(`
+      CREATE TABLE IF NOT EXISTS app_settings (
+        key TEXT PRIMARY KEY NOT NULL,
+        value TEXT NOT NULL
+      );
+    `);
+
+    await db.execAsync("PRAGMA user_version = 2;");
   }
 
   return db;

@@ -2,6 +2,7 @@ import styles from "@/styles/bottomNavigation.styles";
 import { NavigationTab } from "@/types/navigation.types";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, Text, View } from "react-native";
+import { useThemeStore } from "@/store/useThemeStore";
 
 interface BottomNavigationProps {
   activeTab: NavigationTab;
@@ -33,8 +34,18 @@ export default function BottomNavigation({
   activeTab,
   onTabPress,
 }: BottomNavigationProps) {
+  const theme = useThemeStore((state) => state.theme);
+
   return (
-    <View style={styles.container}>
+    <View
+      style={[
+        styles.container,
+        {
+          backgroundColor: theme.card,
+          borderTopColor: theme.border,
+        },
+      ]}
+    >
       {tabs.map((tab) => {
         const isActive = activeTab === tab.id;
 
@@ -47,10 +58,16 @@ export default function BottomNavigation({
             <Ionicons
               name={isActive ? tab.activeIcon : tab.icon}
               size={23}
-              color={isActive ? "#2563EB" : "#98A2B3"}
+              color={isActive ? theme.primary : theme.mutedText}
             />
 
-            <Text style={[styles.label, isActive && styles.activeLabel]}>
+            <Text
+              style={[
+                styles.label,
+                { color: isActive ? theme.primary : theme.mutedText },
+                isActive && styles.activeLabel,
+              ]}
+            >
               {tab.label}
             </Text>
           </Pressable>

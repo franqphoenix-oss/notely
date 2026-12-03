@@ -23,9 +23,11 @@ import type { Note } from "@/types/note.types";
 
 import styles from "@/styles/home.styles";
 import { exportNoteAsMarkdown, exportNotesBackup } from "@/utils/exportNote";
+import { useThemeStore } from "@/store/useThemeStore";
 
 export default function HomeScreen() {
   const [searchQuery, setSearchQuery] = useState("");
+  const theme = useThemeStore((state) => state.theme);
 
   const notes = useNotesStore((state) => state.notes);
   const isLoading = useNotesStore((state) => state.isLoading);
@@ -158,8 +160,8 @@ export default function HomeScreen() {
     <View style={styles.section}>
       <View style={styles.sectionHeader}>
         <View style={styles.sectionTitleContainer}>
-          <Ionicons name={icon} size={19} color="#2563EB" />
-          <Text style={styles.sectionTitle}>{title}</Text>
+          <Ionicons name={icon} size={19} color={theme.primary} />
+          <Text style={[styles.sectionTitle, { color: theme.primaryText }]}>{title}</Text>
         </View>
       </View>
 
@@ -175,7 +177,7 @@ export default function HomeScreen() {
           />
         ))
       ) : (
-        <Text style={styles.emptyText}>
+        <Text style={[styles.emptyText, { color: theme.mutedText }]}>
           {searchQuery
             ? "No matching notes found."
             : `No ${sectionType} notes yet.`}
@@ -186,7 +188,7 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView
-      style={styles.container}
+      style={[styles.container, { backgroundColor: theme.background }]}
       edges={["top", "left", "right", "bottom"]}
     >
       <HomeHeader
