@@ -185,6 +185,7 @@ export default function SettingsScreen() {
     onPress: () => void,
     danger = false,
     loading = false,
+    iconColor?: string,
   ) => (
     <Pressable
       style={styles.row}
@@ -199,7 +200,10 @@ export default function SettingsScreen() {
           <Ionicons
             name={icon}
             size={20}
-            color={danger ? "#DC2626" : "#2563EB"}
+            color={
+              iconColor ??
+              (danger ? "#DC2626" : "#2563EB")
+            }
           />
         )}
       </View>
@@ -221,12 +225,12 @@ export default function SettingsScreen() {
   return (
     <SafeAreaView
       style={styles.container}
-      edges={["top", "left", "right"]}
+      edges={["top", "left", "right", "bottom"]}
     >
       <View style={styles.header}>
         <Ionicons
           name="settings"
-          size={21}
+          size={20}
           color="#111827"
           style={styles.headerIcon}
         />
@@ -257,12 +261,18 @@ export default function SettingsScreen() {
             "About Notely",
             "Version 1.0.0",
             handleAbout,
+            false,
+            false,
+            "#344054",
           )}
           {renderRow(
             "help-circle-outline",
             "Help & Support",
             "Get help or report issues",
             handleHelp,
+            false,
+            false,
+            "#344054",
           )}
           {renderRow(
             "trash-outline",

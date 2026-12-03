@@ -32,9 +32,21 @@ export default function BackupSuccessScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
+      <View style={styles.bottomDecoration} />
       <View style={styles.content}>
-        <View style={styles.successIcon}>
-          <Ionicons name="checkmark" size={55} color="#FFFFFF" />
+        <View style={styles.iconWrapper}>
+          <View style={styles.raysContainer}>
+            <View style={[styles.ray, styles.rayTop]} />
+            <View style={[styles.ray, styles.rayTopRight]} />
+            <View style={[styles.ray, styles.rayRight]} />
+            <View style={[styles.ray, styles.rayBottomRight]} />
+            <View style={[styles.ray, styles.rayLeft]} />
+            <View style={[styles.ray, styles.rayTopLeft]} />
+          </View>
+
+          <View style={styles.successIcon}>
+            <Ionicons name="checkmark" size={48} color="#FFFFFF" />
+          </View>
         </View>
 
         <Text style={styles.title}>Backup Ready!</Text>
